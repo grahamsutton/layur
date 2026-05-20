@@ -1,0 +1,32 @@
+[package]
+name = "layur-license"
+description = "Offline-verifiable, time-bounded license tokens for layur (PASETO v4.public)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+time = { workspace = true }
+ulid = { workspace = true }
+rusty_paseto = { workspace = true }
+ed25519-dalek = { workspace = true }
+base64 = { workspace = true }
+tracing = { workspace = true }
+
+[dev-dependencies]
+ed25519-dalek = { workspace = true, features = ["rand_core"] }
+rand = "0.8"
+
+[features]
+default = []
+# `dev-unsigned-bypass` allows running without a valid license in dev builds.
+# Must NOT be enabled in release builds; gated by a compile-time check in lib.rs.
+dev-unsigned-bypass = []

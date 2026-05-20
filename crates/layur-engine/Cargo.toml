@@ -1,0 +1,25 @@
+[package]
+name = "layur-engine"
+description = "Public facade for the layur engine. Re-exports the public API of internal crates."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+layur-model = { workspace = true }
+layur-expr = { workspace = true }
+layur-data = { workspace = true }
+layur-text = { workspace = true }
+layur-color = { workspace = true }
+layur-image = { workspace = true }
+layur-compose = { workspace = true }
+layur-render-raster = { workspace = true }
+layur-render-pdf = { workspace = true }
+layur-license = { workspace = true }

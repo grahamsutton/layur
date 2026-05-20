@@ -1,0 +1,21 @@
+[package]
+name = "layur-compose"
+description = "The layur composition engine: template + data → laid-out scene graph."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+layur-model = { workspace = true }
+layur-expr = { workspace = true }
+layur-text = { workspace = true }
+layur-image = { workspace = true }
+layur-color = { workspace = true }

@@ -1,0 +1,17 @@
+[package]
+name = "layur-color"
+description = "Color management for layur: OKLab interpolation, ICC, CMYK, spot colors."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+serde = { workspace = true }
+thiserror = { workspace = true }
+layur-model = { workspace = true }
+# Real color deps (palette, qcms/moxcms) wired up in Phase 3 (Print-grade output).

@@ -1,0 +1,481 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Template",
+  "description": "A layur template — the on-disk authoring artifact.",
+  "type": "object",
+  "required": [
+    "color_space",
+    "id",
+    "pages",
+    "version"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string"
+    },
+    "data_schema": {
+      "description": "JSON Schema for the input record. Used by Studio for autocomplete and at composition time for data validation.",
+      "default": null
+    },
+    "color_space": {
+      "$ref": "#/definitions/ColorSpaceConfig"
+    },
+    "pages": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/PageSpec"
+      }
+    },
+    "components": {
+      "description": "Reusable components — nested templates with typed prop contracts.",
+      "default": {},
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/definitions/Component"
+      }
+    },
+    "styles": {
+      "description": "Named styles referenced by frames via [`Frame::style_ref`].",
+      "default": {},
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/definitions/Style"
+      }
+    },
+    "assets": {
+      "description": "Content-addressed asset references (fonts, images, ICC profiles).",
+      "default": {},
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/definitions/AssetRef"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "definitions": {
+    "ColorSpaceConfig": {
+      "type": "object",
+      "required": [
+        "print",
+        "screen"
+      ],
+      "properties": {
+        "screen": {
+          "$ref": "#/definitions/ColorSpace"
+        },
+        "print": {
+          "$ref": "#/definitions/ColorSpace"
+        }
+      }
+    },
+    "ColorSpace": {
+      "description": "The set of color spaces layur understands.",
+      "oneOf": [
+        {
+          "description": "sRGB IEC 61966-2.1. The default screen working space.",
+          "type": "string",
+          "enum": [
+            "srgb"
+          ]
+        },
+        {
+          "description": "Display P3 D65. Wide-gamut screen working space.",
+          "type": "string",
+          "enum": [
+            "display-p3"
+          ]
+        },
+        {
+          "description": "CMYK with FOGRA51 output intent (PSO Coated v3).",
+          "type": "string",
+          "enum": [
+            "cmyk:fogra51"
+          ]
+        },
+        {
+          "description": "CMYK with GRACoL 2013 output intent (US press).",
+          "type": "string",
+          "enum": [
+            "cmyk:gracol"
+          ]
+        }
+      ]
+    },
+    "PageSpec": {
+      "type": "object",
+      "required": [
+        "frames",
+        "size"
+      ],
+      "properties": {
+        "size": {
+          "$ref": "#/definitions/PageSize"
+        },
+        "bleed_mm": {
+          "default": 0.0,
+          "type": "number",
+          "format": "double"
+        },
+        "frames": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Frame"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "PageSize": {
+      "type": "object",
+      "required": [
+        "h_mm",
+        "w_mm"
+      ],
+      "properties": {
+        "w_mm": {
+          "type": "number",
+          "format": "double"
+        },
+        "h_mm": {
+          "type": "number",
+          "format": "double"
+        }
+      }
+    },
+    "Frame": {
+      "type": "object",
+      "oneOf": [
+        {
+          "description": "Static or data-bound text. `bind` is a layur-expr expression that evaluates to a string at composition time.",
+          "type": "object",
+          "required": [
+            "bind",
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "text"
+              ]
+            },
+            "bind": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "description": "Data-bound image. `bind` evaluates to an asset URL or asset ref.",
+          "type": "object",
+          "required": [
+            "bind",
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "image"
+              ]
+            },
+            "bind": {
+              "type": "string"
+            },
+            "fit": {
+              "default": "cover",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/ImageFit"
+                }
+              ]
+            },
+            "crop": {
+              "default": "center",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/CropMode"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "description": "Vector shape. The exact shape lives in `shape` (Phase 1 will expand).",
+          "type": "object",
+          "required": [
+            "shape",
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "shape"
+              ]
+            },
+            "shape": {
+              "$ref": "#/definitions/ShapeKind"
+            }
+          }
+        },
+        {
+          "description": "Reference to a [`Component`] by name, with `props` bound to data.",
+          "type": "object",
+          "required": [
+            "ref",
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "component"
+              ]
+            },
+            "ref": {
+              "type": "string"
+            },
+            "props": {
+              "default": {},
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        }
+      ],
+      "required": [
+        "h",
+        "id",
+        "w",
+        "x",
+        "y"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "x": {
+          "type": "number",
+          "format": "double"
+        },
+        "y": {
+          "type": "number",
+          "format": "double"
+        },
+        "w": {
+          "type": "number",
+          "format": "double"
+        },
+        "h": {
+          "type": "number",
+          "format": "double"
+        },
+        "style_ref": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "ImageFit": {
+      "oneOf": [
+        {
+          "description": "Fill the frame, possibly cropping (default).",
+          "type": "string",
+          "enum": [
+            "cover"
+          ]
+        },
+        {
+          "description": "Fit entirely inside the frame, possibly letterboxing.",
+          "type": "string",
+          "enum": [
+            "contain"
+          ]
+        },
+        {
+          "description": "Stretch to fill exactly.",
+          "type": "string",
+          "enum": [
+            "fill"
+          ]
+        },
+        {
+          "description": "Render at native pixel size, anchored at top-left.",
+          "type": "string",
+          "enum": [
+            "none"
+          ]
+        }
+      ]
+    },
+    "CropMode": {
+      "oneOf": [
+        {
+          "description": "Center-crop (default).",
+          "type": "string",
+          "enum": [
+            "center"
+          ]
+        },
+        {
+          "description": "Phase 6 — defer to a [`layur_ai::VisionProvider`] for subject-aware crop.",
+          "type": "string",
+          "enum": [
+            "subject-aware"
+          ]
+        }
+      ]
+    },
+    "ShapeKind": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "rect"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "ellipse"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "Component": {
+      "type": "object",
+      "required": [
+        "frames",
+        "props_schema"
+      ],
+      "properties": {
+        "props_schema": {
+          "description": "JSON Schema describing the typed props the component accepts."
+        },
+        "frames": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Frame"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "Style": {
+      "type": "object",
+      "properties": {
+        "paragraph": {
+          "default": null,
+          "anyOf": [
+            {
+              "$ref": "#/definitions/ParagraphStyle"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "ParagraphStyle": {
+      "type": "object",
+      "required": [
+        "font_family",
+        "font_size_pt"
+      ],
+      "properties": {
+        "font_family": {
+          "type": "string"
+        },
+        "font_size_pt": {
+          "type": "number",
+          "format": "double"
+        },
+        "line_height": {
+          "default": null,
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "color": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "align": {
+          "default": "start",
+          "allOf": [
+            {
+              "$ref": "#/definitions/TextAlign"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "TextAlign": {
+      "type": "string",
+      "enum": [
+        "start",
+        "end",
+        "center",
+        "justify"
+      ]
+    },
+    "AssetRef": {
+      "description": "A content-addressed reference to an asset.",
+      "type": "object",
+      "required": [
+        "kind",
+        "uri"
+      ],
+      "properties": {
+        "uri": {
+          "description": "e.g. `sha256:...` or `local:fonts/Inter-Regular.ttf` or `s3://bucket/key`.",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/definitions/AssetKind"
+        }
+      },
+      "additionalProperties": false
+    },
+    "AssetKind": {
+      "type": "string",
+      "enum": [
+        "font",
+        "image",
+        "icc-profile",
+        "svg"
+      ]
+    }
+  }
+}

@@ -1,0 +1,46 @@
+# Rust
+/target/
+**/*.rs.bk
+Cargo.lock.bak
+
+# Generated WASM artifacts
+/pkg/
+crates/layur-wasm/pkg/
+
+# Node / pnpm
+node_modules/
+.pnpm-store/
+.turbo/
+dist/
+.vite/
+.next/
+build/
+
+# Editor / OS
+.DS_Store
+*.swp
+*.swo
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json.example
+
+# Env / local config
+.env
+.env.local
+*.local
+
+# Tauri
+src-tauri/target/
+src-tauri/Cargo.lock
+
+# Test snapshots — pending snapshots only; committed `.snap` files stay tracked
+**/*.snap.new
+
+# License files — never commit a real customer license
+*.paseto
+/etc/layur/
+
+# Coverage
+/coverage/
+tarpaulin-report.html

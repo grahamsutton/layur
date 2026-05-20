@@ -1,0 +1,25 @@
+[package]
+name = "layur-data"
+description = "Pluggable data-source adapters (CSV, JSON) for layur."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+csv = { workspace = true }
+async-trait = { workspace = true }
+tokio = { workspace = true, features = ["fs", "io-util"] }
+layur-model = { workspace = true }
+
+[dev-dependencies]
+insta = { workspace = true }
+tempfile = "3.13"
+tokio = { workspace = true }

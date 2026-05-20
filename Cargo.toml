@@ -1,0 +1,103 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/layur-model",
+    "crates/layur-expr",
+    "crates/layur-data",
+    "crates/layur-text",
+    "crates/layur-color",
+    "crates/layur-image",
+    "crates/layur-compose",
+    "crates/layur-render-raster",
+    "crates/layur-render-pdf",
+    "crates/layur-render-gpu",
+    "crates/layur-ai",
+    "crates/layur-license",
+    "crates/layur-engine",
+    "crates/layur-server",
+    "crates/layur-cli",
+    "crates/layur-wasm",
+]
+
+[workspace.package]
+version = "0.0.1"
+edition = "2021"
+rust-version = "1.82"
+license = "Apache-2.0"
+repository = "https://github.com/example/layur"
+homepage = "https://layur.dev"
+authors = ["layur contributors"]
+
+[workspace.dependencies]
+# Internal crates
+layur-model = { path = "crates/layur-model" }
+layur-expr = { path = "crates/layur-expr" }
+layur-data = { path = "crates/layur-data" }
+layur-text = { path = "crates/layur-text" }
+layur-color = { path = "crates/layur-color" }
+layur-image = { path = "crates/layur-image" }
+layur-compose = { path = "crates/layur-compose" }
+layur-render-raster = { path = "crates/layur-render-raster" }
+layur-render-pdf = { path = "crates/layur-render-pdf" }
+layur-render-gpu = { path = "crates/layur-render-gpu" }
+layur-ai = { path = "crates/layur-ai" }
+layur-license = { path = "crates/layur-license" }
+layur-engine = { path = "crates/layur-engine" }
+
+# Core
+serde = { version = "1.0", features = ["derive"] }
+serde_json = { version = "1.0", features = ["preserve_order"] }
+thiserror = "1.0"
+anyhow = "1.0"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+ulid = { version = "1.1", features = ["serde"] }
+time = { version = "0.3", features = ["serde", "macros", "formatting", "parsing"] }
+schemars = { version = "0.8", features = ["preserve_order"] }
+async-trait = "0.1"
+
+# Async / runtime
+tokio = { version = "1.42", features = ["full"] }
+tower = "0.5"
+
+# Web
+axum = "0.7"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+
+# CLI
+clap = { version = "4.5", features = ["derive", "env"] }
+
+# Licensing
+# rusty_paseto: PASETO v4.public verification (Ed25519-signed tokens)
+rusty_paseto = { version = "0.7", default-features = false, features = ["v4_public", "default"] }
+ed25519-dalek = { version = "2.1", features = ["rand_core"] }
+base64 = "0.22"
+
+# Data
+csv = "1.3"
+
+# Testing
+insta = { version = "1.41", features = ["json", "yaml"] }
+proptest = "1.5"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_debug_implementations = "warn"
+unreachable_pub = "warn"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+# We deliberately do NOT enable `pedantic` or `nursery` at the workspace
+# level — they fire on stylistic preferences and would dominate the signal.
+# Individual crates that want them can opt in.
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
+
+[profile.dev]
+opt-level = 0
+
+[profile.bench]
+lto = "thin"

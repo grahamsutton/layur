@@ -1,0 +1,16 @@
+{
+  "name": "layur-monorepo",
+  "private": true,
+  "version": "0.0.1",
+  "description": "layur — InDesign Server / PageFlex alternative. Workspace root.",
+  "packageManager": "pnpm@9.12.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "studio:dev": "pnpm --filter @layur/studio dev",
+    "studio:build": "pnpm --filter @layur/studio build",
+    "studio:lint": "pnpm --filter @layur/studio lint",
+    "studio:test": "pnpm --filter @layur/studio test"
+  }
+}

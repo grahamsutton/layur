@@ -1,0 +1,18 @@
+[package]
+name = "layur-render-pdf"
+description = "PDF emitter for layur (pdf-writer → PDF, with PDF/X-4 conformance in Phase 3)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+thiserror = { workspace = true }
+layur-model = { workspace = true }
+layur-compose = { workspace = true }
+layur-color = { workspace = true }
+# pdf-writer wired up in Phase 1; PDF/X-4 conformance in Phase 3.

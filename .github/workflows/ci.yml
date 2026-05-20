@@ -1,0 +1,74 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTFLAGS: -D warnings
+
+jobs:
+  rust:
+    name: rust (build + test + clippy + fmt)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: layur-ci
+
+      - name: cargo fmt --check
+        run: cargo fmt --check
+
+      - name: cargo clippy
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+
+      - name: cargo test
+        run: cargo test --workspace --locked
+
+      - name: wasm-pack build (layur-wasm)
+        run: |
+          curl https://rustwasm.github.io/wasm-pack/installer/init.sh -sSf | sh
+          wasm-pack build crates/layur-wasm --target web
+
+  air-gap:
+    name: air-gap conformance
+    # Phase 1+ this becomes a real test that runs the e2e suite under
+    # --network=none. For now it just asserts there are no surprise
+    # outbound HTTP clients in non-AI crates.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: assert reqwest is only used in approved crates
+        run: |
+          set -e
+          # `reqwest` may only appear in `layur-ai`, `layur-server` (for OIDC
+          # discovery, which is gated by config), and `apps/studio` build deps.
+          ALLOWED='^crates/(layur-ai|layur-server)/'
+          OFFENDERS=$(grep -RIl --include=Cargo.toml -E '^reqwest *=' crates apps 2>/dev/null \
+            | grep -Ev "$ALLOWED" || true)
+          if [ -n "$OFFENDERS" ]; then
+            echo "::error::reqwest dependency outside approved crates:"
+            echo "$OFFENDERS"
+            exit 1
+          fi
+
+  schema-export:
+    name: schemas/template.schema.json is up to date
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: layur-ci
+      - name: regenerate schema and assert no drift
+        run: |
+          cargo run -p layur-model --example export-schema > /tmp/template.schema.json
+          diff -u schemas/template.schema.json /tmp/template.schema.json
